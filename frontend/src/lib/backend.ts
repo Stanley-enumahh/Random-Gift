@@ -46,7 +46,9 @@ export type Member = Person & { phone: string };
 export type GroupDetail = GroupSummary & {
   owner: Person;
   members: Member[];
-  my_receiver: Person | null;
+  my_receiver: Member | null;
+  // Every giver -> receiver pair, sent only to the group's admin ([] before the draw).
+  pairings: { giver: Member; receiver: Member }[] | null;
   min_members: number;
   next_draw_at: string | null;
   can_draw: boolean;
@@ -63,7 +65,7 @@ export type DashboardGroup = {
   join_deadline: string | null;
   code_expired: boolean;
   next_draw_at: string | null;
-  my_receiver: Person | null;
+  my_receiver: Member | null;
 };
 
 export type Activity = {

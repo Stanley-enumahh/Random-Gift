@@ -1,7 +1,8 @@
 # Gift Circle
 
 Create a group, invite people with a code, and let the admin draw names.
-Each member sees only who they are gifting, never who is gifting them.
+Each member sees only who they are gifting (name and phone). The group admin sees every
+pair so they can make sure everyone gets a gift.
 
 - `backend/` — Django + Django REST Framework (token auth, SQLite in dev)
 - `frontend/` — Next.js (App Router) + Tailwind. Its server holds the API token in an
@@ -13,8 +14,11 @@ Each member sees only who they are gifting, never who is gifting them.
 - Only the admin can draw. The admin is included in the draw.
 - The draw is one shuffled cycle (A→B→C→D→A): nobody gets themselves and there are no closed pairs.
 - Joining closes once names are drawn.
-- The admin can redraw 10 hours after the last draw. Everyone gets a new person.
-- The API only ever returns *your* receiver. Assignments aren't in the Django admin either.
+- The admin can redraw 10 hours after the last draw. Everyone is reshuffled at random.
+- Members only get *their own* receiver from the API. The group admin also gets every pair.
+  Assignments aren't in the Django admin.
+- Each group has a joining deadline; the invite code stops working after it. The admin can move it.
+- Group members can see each other's phone numbers, never emails.
 
 ## Running locally
 

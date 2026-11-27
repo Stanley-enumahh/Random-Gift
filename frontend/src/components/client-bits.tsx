@@ -3,7 +3,7 @@
 // Small client-only pieces. Anything that depends on the viewer's clock or
 // timezone renders after mount so it matches the viewer, not the server.
 import { useEffect, useState } from "react";
-import { CheckIcon, CopyIcon, EyeIcon } from "./icons";
+import { CheckIcon, CopyIcon, EyeIcon, PhoneIcon } from "./icons";
 
 function useMounted() {
   const [mounted, setMounted] = useState(false);
@@ -74,23 +74,55 @@ export function Countdown({ iso, onDone }: { iso: string; onDone?: () => void })
   );
 }
 
-export function RevealName({ name, dark = false }: { name: string; dark?: boolean }) {
+// Name (and phone, if they've added one) stay blurred until tapped.
+export function RevealPerson({
+  name,
+  phone,
+  nameClassName = "",
+  dark = false,
+}: {
+  name: string;
+  phone?: string;
+  nameClassName?: string;
+  dark?: boolean;
+}) {
   const [shown, setShown] = useState(false);
+  const blur = shown ? "" : "pointer-events-none select-none blur-md";
+
   return (
-    <button
-      onClick={() => setShown((s) => !s)}
-      className="group/reveal relative inline-flex items-center gap-2 text-left"
-      title={shown ? "Hide" : "Tap to reveal"}
-    >
-      <span className={`transition-all duration-300 ${shown ? "" : "select-none blur-md"}`}>{name}</span>
-      {!shown && (
-        <span
-          className={`absolute inset-0 flex items-center justify-center gap-1.5 text-xs font-medium ${dark ? "text-white/80" : "text-ink-2"}`}
+    <div className="relative">
+      <div className={`transition-all duration-300 ${blur}`} aria-hidden={!shown}>
+        <p className={nameClassName}>{name}</p>
+        {phone ? (
+          <a
+            href={`tel:${phone}`}
+            className={`mt-1.5 inline-flex items-center gap-1.5 text-sm font-medium ${
+              dark ? "text-white/80 hover:text-white" : "text-ink-2 hover:text-brand-600"
+            }`}
+          >
+            <PhoneIcon width={14} height={14} /> {phone}
+          </a>
+        ) : (
+          <p className={`mt-1.5 text-sm ${dark ? "text-white/50" : "text-ink-3"}`}>No phone number yet</p>
+        )}
+      </div>
+      {shown ? (
+        <button
+          onClick={() => setShown(false)}
+          className={`mt-2 inline-flex items-center gap-1.5 text-xs font-medium ${dark ? "text-white/50 hover:text-white/80" : "text-ink-3 hover:text-ink"}`}
         >
-          <EyeIcon width={14} height={14} /> Reveal
-        </span>
+          <EyeIcon width={13} height={13} /> Hide
+        </button>
+      ) : (
+        <button
+          onClick={() => setShown(true)}
+          className={`absolute inset-0 flex items-center justify-start gap-1.5 text-sm font-medium ${dark ? "text-white/85" : "text-ink-2"}`}
+          title="Tap to reveal"
+        >
+          <EyeIcon width={16} height={16} /> Tap to reveal
+        </button>
       )}
-    </button>
+    </div>
   );
 }
 

@@ -105,7 +105,25 @@ class GroupApiTests(TestCase):
             data = self.client_for(user).get(f'/api/groups/{group["id"]}/').json()
             expected = Assignment.objects.get(group_id=group['id'], giver=user).receiver_id
             self.assertEqual(data['my_receiver']['id'], expected)
-            self.assertNotIn('assignments', data)
+            self.assertIn('phone', data['my_receiver'])
+            if user != self.owner:
+                self.assertIsNone(data['pairings'])
+
+    def test_admin_sees_every_pairing(self):
+        group = self.make_group(4)
+        Profile.objects.create(user=self.users[2], phone='+2348000000002')
+        owner = self.client_for(self.owner)
+        self.assertEqual(owner.get(f'/api/groups/{group["id"]}/').json()['pairings'], [])
+
+        owner.post(f'/api/groups/{group["id"]}/draw/')
+        pairings = owner.get(f'/api/groups/{group["id"]}/').json()['pairings']
+        expected = {
+            (a.giver_id, a.receiver_id) for a in Assignment.objects.filter(group_id=group['id'])
+        }
+        self.assertEqual({(p['giver']['id'], p['receiver']['id']) for p in pairings}, expected)
+        self.assertEqual(len(pairings), 4)
+        phones = {p['receiver']['id']: p['receiver']['phone'] for p in pairings}
+        self.assertEqual(phones[self.users[2].id], '+2348000000002')
 
     def test_cannot_join_after_draw(self):
         group = self.make_group(4)

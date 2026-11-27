@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AppShell from "@/components/AppShell";
-import { CopyCode, RelativeTime, RevealName } from "@/components/client-bits";
-import { AdminPanel, RemoveMemberButton } from "@/components/GroupActions";
+import { CopyCode, RelativeTime, RevealPerson } from "@/components/client-bits";
+import { AdminPanel, PairingsCard, RemoveMemberButton } from "@/components/GroupActions";
 import { ArrowLeftIcon, ClockIcon, CrownIcon, GiftIcon, LockIcon, PhoneIcon } from "@/components/icons";
 import { Avatar, Badge, Card, CardHeader } from "@/components/ui";
 import { getAsUser, type GroupDetail, type GroupSummary, type User } from "@/lib/backend";
@@ -76,18 +76,25 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
               <div className="pointer-events-none absolute -bottom-24 left-10 size-60 rounded-full bg-violet-500/20 blur-3xl" />
               <div className="relative">
                 <div className="flex items-center gap-2 text-[13px] font-medium text-white/60">
-                  <LockIcon width={14} height={14} /> Only you can see this
+                  <LockIcon width={14} height={14} /> Hidden from other members
                 </div>
                 <p className="mt-6 text-sm font-medium uppercase tracking-[0.2em] text-brand-200">You&apos;re gifting</p>
-                <div className="mt-3 flex items-center gap-4">
-                  <span className="flex size-14 items-center justify-center rounded-2xl bg-white/10 text-brand-200 ring-1 ring-white/15">
+                <div className="mt-3 flex items-start gap-4">
+                  <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-brand-200 ring-1 ring-white/15">
                     <GiftIcon width={26} height={26} />
                   </span>
-                  <span className="text-4xl font-semibold tracking-tight sm:text-5xl">
-                    <RevealName name={group.my_receiver.name} dark />
-                  </span>
+                  <div className="min-w-0 flex-1">
+                    <RevealPerson
+                      name={group.my_receiver.name}
+                      phone={group.my_receiver.phone}
+                      nameClassName="text-4xl font-semibold tracking-tight sm:text-5xl"
+                      dark
+                    />
+                  </div>
                 </div>
-                <p className="mt-6 max-w-sm text-sm text-white/60">Keep it secret. Nobody, not even the admin, can see who is gifting whom.</p>
+                <p className="mt-6 max-w-sm text-sm text-white/60">
+                  Keep it secret. Other members can&apos;t see who you&apos;re gifting. The group admin can see every pair, to make sure everyone gets a gift.
+                </p>
               </div>
             </div>
           ) : (
@@ -104,6 +111,8 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
               </div>
             </Card>
           )}
+
+          {group.pairings && group.pairings.length > 0 && <PairingsCard pairings={group.pairings} />}
 
           <Card>
             <CardHeader title="Members" subtitle={`${group.members.length} in this circle`} />
@@ -145,7 +154,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
               {[
                 ["Invite", `The admin shares the invite code. At least ${group.min_members} people need to join.`],
                 ["Draw", "The admin starts the draw and names are shuffled at random. No one chooses the pairs, not even the admin."],
-                ["Gift", "You only see who you're gifting, never who's gifting you."],
+                ["Gift", "You only see who you're gifting. The admin can see every pair, to check everyone gets a gift."],
               ].map(([title, body], i) => (
                 <li key={title} className="flex gap-3">
                   <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-semibold text-white">{i + 1}</span>

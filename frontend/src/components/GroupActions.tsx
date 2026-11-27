@@ -7,8 +7,8 @@ import type { GroupDetail, Person } from "@/lib/backend";
 import { defaultDeadline, localInputToIso, minDeadline, toLocalInputValue } from "@/lib/datetime";
 import { Countdown, LocalTime } from "./client-bits";
 import ConfirmDialog from "./ConfirmDialog";
-import { ClockIcon, CrownIcon, ShuffleIcon, UserMinusIcon } from "./icons";
-import { Button, ErrorText, Input, Progress } from "./ui";
+import { ChevronRightIcon, ClockIcon, CrownIcon, EyeIcon, GiftIcon, PhoneIcon, ShuffleIcon, UserMinusIcon } from "./icons";
+import { Avatar, Button, ErrorText, Input, Progress } from "./ui";
 
 export function RemoveMemberButton({ groupId, member, isDrawn }: { groupId: number; member: Person; isDrawn: boolean }) {
   const router = useRouter();
@@ -52,6 +52,65 @@ export function RemoveMemberButton({ groupId, member, isDrawn }: { groupId: numb
         pendingLabel="Removing…"
       />
     </>
+  );
+}
+
+function PhoneLink({ phone }: { phone: string }) {
+  if (!phone) return <span className="text-xs text-ink-3">No phone</span>;
+  return (
+    <a href={`tel:${phone}`} className="inline-flex items-center gap-1 text-xs text-ink-2 hover:text-brand-600">
+      <PhoneIcon width={12} height={12} /> {phone}
+    </a>
+  );
+}
+
+// Admin-only: every giver -> receiver pair, so they can follow up with anyone
+// who hasn't sent their gift. Collapsed by default so it isn't shown by accident.
+export function PairingsCard({ pairings }: { pairings: NonNullable<GroupDetail["pairings"]> }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="rounded-3xl bg-white p-6 shadow-card ring-1 ring-black/[0.04]">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 text-[13px] font-medium text-amber-600">
+            <CrownIcon width={14} height={14} /> Admin only
+          </div>
+          <h2 className="mt-1 text-[17px] font-semibold tracking-tight">All pairs</h2>
+          <p className="mt-0.5 text-sm text-ink-3">Who is gifting whom, so you can make sure everyone gets a gift.</p>
+        </div>
+        <Button variant="secondary" onClick={() => setOpen((o) => !o)} className="h-9! shrink-0 px-4!">
+          <EyeIcon width={15} height={15} /> {open ? "Hide" : "Show"}
+        </Button>
+      </div>
+
+      {open && (
+        <ul className="mt-5 divide-y divide-line">
+          {pairings.map(({ giver, receiver }) => (
+            <li key={giver.id} className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-3">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Avatar name={giver.name} size="sm" />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{giver.name}</p>
+                  <PhoneLink phone={giver.phone} />
+                </div>
+              </div>
+              <span className="flex items-center gap-1 text-ink-3" aria-label="gifts">
+                <GiftIcon width={14} height={14} className="text-brand-500" />
+                <ChevronRightIcon width={16} height={16} />
+              </span>
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Avatar name={receiver.name} size="sm" />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{receiver.name}</p>
+                  <PhoneLink phone={receiver.phone} />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 

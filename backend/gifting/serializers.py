@@ -61,10 +61,11 @@ class GroupDetailSerializer(GroupListSerializer):
     min_members = serializers.SerializerMethodField()
     next_draw_at = serializers.SerializerMethodField()
     can_draw = serializers.SerializerMethodField()
+    pairings = serializers.SerializerMethodField()
 
     class Meta(GroupListSerializer.Meta):
         fields = GroupListSerializer.Meta.fields + [
-            'owner', 'members', 'my_receiver', 'min_members', 'next_draw_at', 'can_draw',
+            'owner', 'members', 'my_receiver', 'min_members', 'next_draw_at', 'can_draw', 'pairings',
         ]
 
     def get_members(self, group):
@@ -72,13 +73,24 @@ class GroupDetailSerializer(GroupListSerializer):
         return MemberSerializer([m.user for m in members], many=True).data
 
     def get_my_receiver(self, group):
-        # Only ever expose the requester's own receiver -- never who gifts them.
+        # A member only ever gets their own receiver -- never who gifts them.
         assignment = (
             Assignment.objects.filter(group=group, giver=self.context['request'].user)
-            .select_related('receiver')
+            .select_related('receiver__profile')
             .first()
         )
-        return PersonSerializer(assignment.receiver).data if assignment else None
+        return MemberSerializer(assignment.receiver).data if assignment else None
+
+    def get_pairings(self, group):
+        # The admin sees every pair so they can make sure everyone gets a gift.
+        # Everyone else gets null.
+        if not self.get_is_owner(group):
+            return None
+        assignments = group.assignments.select_related('giver__profile', 'receiver__profile').order_by('giver__first_name')
+        return [
+            {'giver': MemberSerializer(a.giver).data, 'receiver': MemberSerializer(a.receiver).data}
+            for a in assignments
+        ]
 
     def get_min_members(self, group):
         return settings.GIFTING_MIN_MEMBERS

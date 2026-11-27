@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import AppShell from "@/components/AppShell";
-import { Greeting, RelativeTime, RevealName, TodayLabel } from "@/components/client-bits";
+import { Greeting, RelativeTime, RevealPerson, TodayLabel } from "@/components/client-bits";
 import { CreateGroupDialog, JoinGroupDialog } from "@/components/GroupForms";
 import { ChevronRightIcon, CrownIcon, GiftIcon, GridIcon, LockIcon, ShuffleIcon, SparklesIcon, UsersIcon } from "@/components/icons";
 import JoinsChart from "@/components/JoinsChart";
@@ -166,7 +166,7 @@ function SecretCard({ groups }: { groups: DashboardGroup[] }) {
       <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-brand-500/30 blur-3xl" />
       <div className="relative">
         <div className="flex items-center gap-2 text-[13px] font-medium text-white/60">
-          <LockIcon width={14} height={14} /> Only you can see this
+          <LockIcon width={14} height={14} /> Hidden from other members
         </div>
         <h2 className="mt-1 text-[17px] font-semibold tracking-tight">Your secret assignments</h2>
 
@@ -179,11 +179,16 @@ function SecretCard({ groups }: { groups: DashboardGroup[] }) {
             {groups.map((g) => (
               <li key={g.id} className="rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/10">
                 <p className="text-xs text-white/50">{g.name}</p>
-                <div className="mt-1.5 flex items-center gap-3">
-                  <GiftIcon className="shrink-0 text-brand-200" />
-                  <span className="text-lg font-semibold">
-                    <RevealName name={g.my_receiver!.name} dark />
-                  </span>
+                <div className="mt-1.5 flex items-start gap-3">
+                  <GiftIcon className="mt-1 shrink-0 text-brand-200" />
+                  <div className="min-w-0 flex-1">
+                    <RevealPerson
+                      name={g.my_receiver!.name}
+                      phone={g.my_receiver!.phone}
+                      nameClassName="text-lg font-semibold"
+                      dark
+                    />
+                  </div>
                 </div>
               </li>
             ))}

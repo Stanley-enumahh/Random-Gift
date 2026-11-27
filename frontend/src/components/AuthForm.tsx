@@ -10,7 +10,7 @@ import { Avatar, Button, ErrorText, Input, Spinner } from "./ui";
 const FEATURES = [
   { icon: UsersIcon, title: "Invite with a code", body: "Share six characters and your circle is in." },
   { icon: ShuffleIcon, title: "One-tap draw", body: "Everyone gets exactly one person. No one draws themselves." },
-  { icon: LockIcon, title: "Truly secret", body: "You see who you're gifting. Never who's gifting you." },
+  { icon: LockIcon, title: "Kept secret", body: "Members only see who they're gifting. The admin checks everyone gets a gift." },
 ];
 
 // Mirrors the Django password validators that can be checked client-side.
@@ -34,7 +34,7 @@ function PreviewCard() {
   return (
     <div className="relative w-72 rotate-[-4deg] rounded-3xl bg-white/[0.08] p-5 shadow-2xl ring-1 ring-white/15 backdrop-blur-xl">
       <div className="flex items-center gap-1.5 text-[11px] font-medium text-white/50">
-        <LockIcon width={12} height={12} /> Only you can see this
+        <LockIcon width={12} height={12} /> Hidden from other members
       </div>
       <p className="mt-4 text-[11px] font-medium uppercase tracking-[0.2em] text-brand-200">You&apos;re gifting</p>
       <div className="mt-2 flex items-center gap-3">

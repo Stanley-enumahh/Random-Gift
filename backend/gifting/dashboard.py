@@ -8,6 +8,7 @@ from rest_framework.response import Response
 
 from .draw import next_draw_allowed_at
 from .models import Assignment, Group, Membership
+from .serializers import MemberSerializer
 
 ACTIVITY_LIMIT = 8
 CHART_DAYS = 14
@@ -34,7 +35,7 @@ def dashboard(request):
     # Only ever the requester's own receivers -- never who gifts them.
     receivers = {
         a.group_id: a.receiver
-        for a in Assignment.objects.filter(giver=user, group__in=groups).select_related('receiver')
+        for a in Assignment.objects.filter(giver=user, group__in=groups).select_related('receiver__profile')
     }
 
     group_rows = []
@@ -53,7 +54,7 @@ def dashboard(request):
             'join_deadline': g.join_deadline,
             'code_expired': g.is_code_expired,
             'next_draw_at': allowed_at,
-            'my_receiver': _person(receiver) if receiver else None,
+            'my_receiver': MemberSerializer(receiver).data if receiver else None,
         })
 
     co_members = (
