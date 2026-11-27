@@ -26,7 +26,7 @@ def make_pairs(user_ids):
 def next_draw_allowed_at(group):
     if group.drawn_at is None:
         return None
-    return group.drawn_at + timedelta(hours=settings.GIFTING_REDRAW_COOLDOWN_HOURS)
+    return group.drawn_at + timedelta(minutes=settings.GIFTING_REDRAW_COOLDOWN_MINUTES)
 
 
 def draw(group_id, user):
@@ -39,7 +39,9 @@ def draw(group_id, user):
 
         allowed_at = next_draw_allowed_at(group)
         if allowed_at and timezone.now() < allowed_at:
-            raise DrawError('You can redraw 10 hours after the last draw.')
+            raise DrawError(
+                f'You can reshuffle {settings.GIFTING_REDRAW_COOLDOWN_MINUTES} minutes after the last draw.'
+            )
 
         member_ids = list(group.memberships.values_list('user_id', flat=True))
         if len(member_ids) < settings.GIFTING_MIN_MEMBERS:

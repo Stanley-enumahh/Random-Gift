@@ -131,14 +131,18 @@ class GroupApiTests(TestCase):
         res = self.client_for(self.users[4]).post('/api/groups/join/', {'code': group['code']})
         self.assertEqual(res.status_code, 400)
 
-    def test_redraw_waits_ten_hours(self):
+    def test_redraw_waits_ten_minutes(self):
         group = self.make_group(4)
         url = f'/api/groups/{group["id"]}/draw/'
         owner = self.client_for(self.owner)
         self.assertEqual(owner.post(url).status_code, 200)
         self.assertEqual(owner.post(url).status_code, 400)
 
-        later = timezone.now() + timedelta(hours=10, minutes=1)
+        too_soon = timezone.now() + timedelta(minutes=9)
+        with mock.patch('django.utils.timezone.now', return_value=too_soon):
+            self.assertEqual(owner.post(url).status_code, 400)
+
+        later = timezone.now() + timedelta(minutes=10, seconds=5)
         with mock.patch('django.utils.timezone.now', return_value=later):
             self.assertEqual(owner.post(url).status_code, 200)
         self.assertEqual(Assignment.objects.filter(group_id=group['id']).count(), 4)

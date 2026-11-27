@@ -14,7 +14,7 @@ pair so they can make sure everyone gets a gift.
 - Only the admin can draw. The admin is included in the draw.
 - The draw is one shuffled cycle (A→B→C→D→A): nobody gets themselves and there are no closed pairs.
 - Joining closes once names are drawn.
-- The admin can redraw 10 hours after the last draw. Everyone is reshuffled at random.
+- The admin can redraw 10 minutes after the last draw. Everyone is reshuffled at random.
 - Members only get *their own* receiver from the API. The group admin also gets every pair.
   Assignments aren't in the Django admin.
 - Each group has a joining deadline; the invite code stops working after it. The admin can move it.
